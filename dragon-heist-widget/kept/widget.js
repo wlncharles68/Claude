@@ -11,11 +11,11 @@ const midnights = (now, n = 3) => Array.from({ length: n }, (_, i) => { const d 
 
 const GROUND = "#1B1423", WELL = "#2A2033", INK = "#F6EFE2", GRAY = "#F6EFE2B3", AMBER = "#E0A03A", LINE = "#F6EFE240";
 const FULL = { maxWidth: "infinity", maxHeight: "infinity" }, LEFT = { maxWidth: "infinity", frameAlign: "leading" };
-const ICONS = { Combat: "sword", Prep: "scroll", Pacing: "hourglass", Roleplay: "mask-happy", Heist: "key", Waterdeep: "castle-turret" };
+const ICONS = { Combat: "sword", Prep: "scroll", Pacing: "hourglass", Roleplay: "mask-happy", Heist: "key", Waterdeep: "castle-turret", "City lore": "buildings" };
 const HEX = [["M", 0.5, 0], ["L", 0.93, 0.25], ["L", 0.93, 0.75], ["L", 0.5, 1], ["L", 0.07, 0.75], ["L", 0.07, 0.25], ["Z"]];
 
 // [category, title (24 letters at most), the tip, try it at the table]
-const TIPS = [
+const DM = [
   ["Combat", "Use average monster HP", "Skip rolling HP. Use the average so fights stay quick and predictable.", "Keep HP on index cards and call out when foes are hurt."],
   ["Combat", "Go easy on three heroes", "With only three players, field fewer or weaker foes than the book suggests.", "Start with one or two foes per hero and add reinforcements if needed."],
   ["Combat", "Give fights a goal", "Add an objective or a clock: guard the door, stop the ritual, catch the cart.", "Announce 'the cart leaves in 4 rounds' and watch players hustle."],
@@ -47,6 +47,29 @@ const TIPS = [
   ["Waterdeep", "Trollskull is home", "The party's tavern is their base. Add visitors, repairs and rival offers.", "Roll up a monthly event: a rumor, a repair bill, a visitor."],
   ["Waterdeep", "Make the Watch matter", "The City Watch makes street brawls costly. Scale consequences to the noise.", "A loud fight draws the Watch in 1d4 rounds."],
 ];
+// Waterdeep tidbits, mixed in after every two DM tips
+const LORE = [
+  ["City lore", "City of Splendors", "Waterdeep is nicknamed the City of Splendors, a rich port on the Sword Coast.", "Open a scene with gilded shopfronts, banners and bustling quays."],
+  ["City lore", "Secret rulers", "The Lords of Waterdeep rule the city. Many keep their identities hidden behind masks.", "Have a masked figure watch the party and never speak."],
+  ["City lore", "Mount Waterdeep", "Mount Waterdeep looms over the city, and the dungeon Undermountain lies below it.", "Mention the mountain in skyline descriptions."],
+  ["City lore", "Dungeon below", "The mad wizard Halaster Blackcloak built the dungeon Undermountain.", "Hint at a rumble below when the party passes a cellar."],
+  ["City lore", "The Yawning Portal", "A famous Waterdeep inn hides a huge well that leads down into Undermountain.", "Let a patron dare the party to descend for coin."],
+  ["City lore", "Skullport below", "Skullport is a criminal port hidden beneath the city, reached through Undermountain.", "Have a smuggler mention cargo bound for 'the lower docks'."],
+  ["City lore", "Wards of the city", "Waterdeep is split into wards such as Dock, Castle, North, Sea and Trades.", "Name the ward at the start of every scene."],
+  ["City lore", "Wealthy Sea Ward", "The Sea Ward is a wealthy district of fine homes and well-off families.", "Contrast it with the rough streets of the Dock Ward."],
+  ["City lore", "Rough Dock Ward", "The Dock Ward is the harbor district, busy with sailors and shady dealings.", "Use it for brawls, smugglers and rumor-hungry taverns."],
+  ["City lore", "City of the Dead", "A huge walled graveyard sits inside Waterdeep, known as the City of the Dead.", "Stage a quiet midnight scene among the mausoleums."],
+  ["City lore", "Volo, famed author", "Volothamp Geddarm writes popular guidebooks and loves gossip.", "Play Volo with big claims and a nervous cough."],
+  ["City lore", "Five factions", "Harpers, Gauntlet, Enclave, Lords' Alliance and Zhentarim all operate here.", "Give each player a faction contact to chat with."],
+  ["City lore", "The Blackstaff", "Blackstaff Tower is home to the city's archmage, known as the Blackstaff.", "Let players glimpse the tower but not enter."],
+  ["City lore", "Gold means dragons", "Locals call gold pieces 'dragons', so the heist is for 500,000 dragons.", "Quote prices in dragons to build the setting."],
+  ["City lore", "City Watch and Guard", "The City Watch patrols the streets while the City Guard defends the walls.", "Give a guard captain a name players remember."],
+  ["City lore", "The Open Lord", "The Open Lord is the public face of the Lords of Waterdeep.", "Put the Open Lord's decrees on posters around town."],
+  ["City lore", "Walls and gates", "Great walls enclose Waterdeep, and guards watch every gate.", "Have a guard question the party at a gate."],
+  ["City lore", "A port of trade", "Ships from across the Realms crowd Waterdeep's harbor.", "Describe crates, spices and foreign sailors on the docks."],
+];
+const TIPS = [];
+for (let i = 0; TIPS.length < DM.length + LORE.length; i++) TIPS.push(...[DM[2 * i], DM[2 * i + 1], LORE[i]].filter(Boolean));
 const N = TIPS.length;
 const at = (ctx, k = 0) => ((dayOf(ctx.now, ctx.timeZone) + (ctx.state.skip || 0) + k) % N + N) % N;
 
@@ -93,7 +116,7 @@ widget = {
   lockScreen: {
     circular: ctx => VStack({ spacing: 2 }, Icon(ICONS[TIPS[at(ctx)][0]], { font: 17, style: "fill" }), Text("Tip " + (at(ctx) + 1), { font: 13, weight: "semibold", lineLimit: 1, minScale: 0.6 })),
     rectangular: ctx => VStack({ align: "leading", spacing: 0, maxWidth: "infinity", frameAlign: "leading" },
-      HStack({ spacing: 4 }, Icon(ICONS[TIPS[at(ctx)][0]], { font: 15, style: "fill" }), Text("DM tip", { font: 15, weight: "semibold", lineLimit: 1 })),
+      HStack({ spacing: 4 }, Icon(ICONS[TIPS[at(ctx)][0]], { font: 15, style: "fill" }), Text(TIPS[at(ctx)][0] === "City lore" ? "City lore" : "DM tip", { font: 15, weight: "semibold", lineLimit: 1 })),
       Text(TIPS[at(ctx)][1], { font: 15, lineLimit: 2 })),
     inline: ctx => Text(TIPS[at(ctx)][1], { lineLimit: 1 }),
   },
